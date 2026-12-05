@@ -5,3 +5,6 @@ week10/movielens_dbt/dbt_packages/
 week10/northwind_dbt/target/
 week10/northwind_dbt/logs/
 week10/northwind_dbt/dbt_packages/
+week11/**/target/
+week11/**/logs/
+week11/**/dbt_packages/

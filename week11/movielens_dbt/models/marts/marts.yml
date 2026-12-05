@@ -1,0 +1,137 @@
+version: 2
+
+models:
+  - name: dim_user
+    description: Dimenzia používateľov s dekódovanou vekovou skupinou a zamestnaním.
+    columns:
+      - name: user_id
+        description: Primárny kľúč používateľa.
+        data_tests:
+          - unique
+          - not_null
+      - name: gender
+        description: Pohlavie používateľa.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["M", "F"]
+      - name: age_group
+        description: Názov vekovej skupiny.
+        data_tests:
+          - not_null
+      - name: occupation
+        description: Názov zamestnania.
+        data_tests:
+          - not_null
+
+  - name: dim_movie
+    description: Dimenzia filmov s agregovanými žánrami.
+    columns:
+      - name: movie_id
+        description: Primárny kľúč filmu.
+        data_tests:
+          - unique
+          - not_null
+      - name: title
+        description: Názov filmu.
+        data_tests:
+          - not_null
+      - name: genre_name
+        description: Zoznam žánrov priradených k filmu.
+        data_tests:
+          - not_null
+
+  - name: dim_date
+    description: Časová dimenzia dátumov.
+    columns:
+      - name: date_id
+        description: Primárny kľúč dátumu vo formáte YYYYMMDD.
+        data_tests:
+          - unique
+          - not_null
+      - name: rated_at
+        description: Dátum hodnotenia.
+        data_tests:
+          - unique
+          - not_null
+
+  - name: dim_time
+    description: Časová dimenzia času v rámci dňa.
+    columns:
+      - name: time_id
+        description: Primárny kľúč času vo formáte HH24MISS.
+        data_tests:
+          - unique
+          - not_null
+      - name: time_of_day
+        description: Časť dňa (morning, afternoon, evening, night).
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["morning", "afternoon", "evening", "night"]
+
+  - name: fact_rating
+    description: Faktová tabuľka filmových hodnotení.
+    columns:
+      - name: rating_id
+        description: Primárny kľúč hodnotenia.
+        data_tests:
+          - unique
+          - not_null
+
+      - name: user_id
+        description: Cudzí kľúč na dim_user.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_user')
+                field: user_id
+
+      - name: movie_id
+        description: Cudzí kľúč na dim_movie.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_movie')
+                field: movie_id
+
+      - name: date_id
+        description: Cudzí kľúč na dim_date.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date_id
+
+      - name: time_id
+        description: Cudzí kľúč na dim_time.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_time')
+                field: time_id
+
+      - name: rating
+        description: Hodnotenie filmu (1 až 5).
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [1, 2, 3, 4, 5]
+                quote: false
+
+      - name: rating_count
+        description: Počet hodnotení daného filmu.
+        data_tests:
+          - not_null
+
+      - name: rating_percentage
+        description: Percentuálne vyjadrenie hodnotenia.
+        data_tests:
+          - not_null
